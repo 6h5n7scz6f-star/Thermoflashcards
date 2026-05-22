@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thermodynamic Processes Flashcards</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --card-2: #1f2937;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warning: #f59e0b;
+      --border: rgba(255,255,255,0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Helvetica, Arial, sans-serif;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .thermo-flashcards {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px;
+      background: linear-gradient(135deg, #020617, var(--bg));
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .score-box {
+      min-width: 130px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      text-align: center;
+    }
+
+    .score-box strong {
+      display: block;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    button, select {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent);
+      background: rgba(56,189,248,0.12);
+    }
+
+    select option {
+      background: #111827;
+      color: white;
+    }
+
+    .progress {
+      height: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.3s ease;
+    }
+
+    .card-scene {
+      perspective: 1200px;
+      min-height: 360px;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.6s ease;
+      cursor: pointer;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      padding: clamp(20px, 4vw, 36px);
+      backface-visibility: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.15), transparent 35%), var(--card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: radial-gradient(circle at top right, rgba(34,197,94,0.15), transparent 35%), var(--card-2);
+    }
+
+    .tag {
+      align-self: flex-start;
+      font-size: 0.82rem;
+      color: #e0f2fe;
+      background: rgba(56,189,248,0.14);
+      border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 999px;
+      padding: 6px 10px;
+    }
+
+    .question, .answer-title {
+      font-size: clamp(1.6rem, 4vw, 2.7rem);
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+
+    .answer-body {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .equation {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: #fef3c7;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mark-known {
+      color: #dcfce7;
+      border-color: rgba(34,197,94,0.45);
+    }
+
+    .mark-review {
+      color: #ffedd5;
+      border-color: rgba(245,158,11,0.45);
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .thermo-flashcards {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .header, .navigation {
+        flex-direction: column;
+      }
+
+      .score-box {
+        width: 100%;
+      }
+
+      .nav-left, .nav-right, button, select {
+        width: 100%;
+      }
+
+      button, select {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="thermo-flashcards" aria-label="Interactive flashcards about thermodynamic processes">
+    <div class="header">
+      <div>
+        <h2>Thermodynamic Processes</h2>
+        <p class="subtitle">Click the card to reveal the explanation. Use the filters and review buttons to practise actively.</p>
+      </div>
+      <div class="score-box" aria-live="polite">
+        <span>Known</span>
+        <strong id="knownScore">0</strong>
+        <span id="totalScore">/ 0</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <select id="categoryFilter" aria-label="Filter flashcards by category">
+        <option value="all">All cards</option>
+        <option value="definitions">Definitions</option>
+        <option value="equations">Equations</option>
+        <option value="graphs">Graphs</option>
+        <option value="applications">Applications</option>
+      </select>
+      <button type="button" id="shuffleBtn">Shuffle</button>
+      <button type="button" id="resetBtn">Reset progress</button>
+    </div>
+
+    <div class="progress" aria-hidden="true">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="card-scene">
+      <article class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Flashcard. Press enter or space to flip.">
+        <div class="card-face card-front">
+          <span class="tag" id="frontTag">Definition</span>
+          <p class="question" id="questionText">Loading...</p>
+          <span class="hint">Click or press Enter to reveal</span>
+        </div>
+        <div class="card-face card-back">
+          <span class="tag" id="backTag">Answer</span>
+          <div>
+            <p class="answer-title" id="answerTitle">Answer</p>
+            <p class="answer-body" id="answerBody"></p>
+          </div>
+          <div class="equation" id="equationBox"></div>
+          <span class="hint">Click again to return to the question</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="navigation">
+      <div class="nav-left">
+        <button type="button" id="prevBtn">← Previous</button>
+        <button type="button" id="nextBtn">Next →</button>
+      </div>
+      <div class="small" id="cardCounter">Card 1 of 1</div>
+      <div class="nav-right">
+        <button type="button" class="mark-review" id="reviewBtn">Needs review</button>
+        <button type="button" class="mark-known" id="knownBtn">I know this</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const cards = [
+      {
+        category: "definitions",
+        tag: "Definition",
+        question: "What is an isothermal process?",
+        title: "Isothermal process",
+        body: "A thermodynamic process that occurs at constant temperature. For an ideal gas, internal energy does not change because internal energy depends only on temperature.",
+        equation: "ΔT = 0, so ΔU = 0"
+      },
+      {
+        category: "definitions",
+        tag: "Definition",
+        question: "What is an adiabatic process?",
+        title: "Adiabatic process",
+        body: "A process in which no thermal energy is transferred between the system and the surroundings. Any change in internal energy is due to work done.",
+        equation: "Q = 0"
+      },
+      {
+        category: "definitions",
+        tag: "Definition",
+        question: "What is an isobaric process?",
+        title: "Isobaric process",
+        body: "A process that occurs at constant pressure. Heating a gas in a movable piston is a common example because the volume can change while pressure remains constant.",
+        equation: "p = constant"
+      },
+      {
+        category: "definitions",
+        tag: "Definition",
+        question: "What is an isochoric process?",
+        title: "Isochoric process",
+        body: "A process that occurs at constant volume. Since the volume does not change, no pressure-volume work is done by the gas.",
+        equation: "V = constant, so W = 0"
+      },
+      {
+        category: "equations",
+        tag: "Equation",
+        question: "What does the first law of thermodynamics state?",
+        title: "First law of thermodynamics",
+        body: "The change in internal energy of a system depends on energy transferred by heating and work done. Check your sign convention carefully, as textbooks may define work differently.",
+        equation: "ΔU = Q - W"
+      },
+      {
+        category: "equations",
+        tag: "Equation",
+        question: "For an ideal gas in an isothermal process, what relationship links pressure and volume?",
+        title: "Boyle-type relationship",
+        body: "At constant temperature, pressure is inversely proportional to volume for a fixed amount of ideal gas.",
+        equation: "pV = constant"
+      },
+      {
+        category: "graphs",
+        tag: "Graph interpretation",
+        question: "On a p–V diagram, what does the area under the curve represent?",
+        title: "Work done by a gas",
+        body: "The area under a pressure-volume graph represents the work done by the gas during expansion or compression.",
+        equation: "W = ∫p dV"
+      },
+      {
+        category: "graphs",
+        tag: "Graph interpretation",
+        question: "How does an isobaric process appear on a p–V diagram?",
+        title: "Horizontal line",
+        body: "Pressure remains constant while volume changes, so the graph is a horizontal line on a p–V diagram.",
+        equation: "p = constant"
+      },
+      {
+        category: "graphs",
+        tag: "Graph interpretation",
+        question: "How does an isochoric process appear on a p–V diagram?",
+        title: "Vertical line",
+        body: "Volume remains constant while pressure changes, so the graph is a vertical line on a p–V diagram.",
+        equation: "V = constant"
+      },
+      {
+        category: "applications",
+        tag: "Application",
+        question: "Why does rapid compression of a gas often increase its temperature?",
+        title: "Compression and temperature",
+        body: "If compression happens quickly, there may be little time for heat to leave the gas. Work done on the gas increases its internal energy, raising its temperature.",
+        equation: "Q ≈ 0, so ΔU increases"
+      },
+      {
+        category: "applications",
+        tag: "Application",
+        question: "Why can slow expansion of a gas be approximately isothermal?",
+        title: "Slow expansion",
+        body: "If expansion is slow, the gas has enough time to exchange thermal energy with the surroundings and maintain nearly constant temperature.",
+        equation: "T ≈ constant"
+      },
+      {
+        category: "equations",
+        tag: "Equation",
+        question: "What is the work done during an isobaric expansion?",
+        title: "Work at constant pressure",
+        body: "When pressure is constant, the work done by the gas is pressure multiplied by the change in volume.",
+        equation: "W = pΔV"
+      }
+    ];
+
+    let filteredCards = [...cards];
+    let currentIndex = 0;
+    let knownCards = new Set();
+
+    const flashcard = document.getElementById("flashcard");
+    const questionText = document.getElementById("questionText");
+    const answerTitle = document.getElementById("answerTitle");
+    const answerBody = document.getElementById("answerBody");
+    const equationBox = document.getElementById("equationBox");
+    const frontTag = document.getElementById("frontTag");
+    const backTag = document.getElementById("backTag");
+    const cardCounter = document.getElementById("cardCounter");
+    const knownScore = document.getElementById("knownScore");
+    const totalScore = document.getElementById("totalScore");
+    const progressBar = document.getElementById("progressBar");
+    const categoryFilter = document.getElementById("categoryFilter");
+
+    function cardId(card) {
+      return card.question;
+    }
+
+    function renderCard() {
+      if (!filteredCards.length) {
+        questionText.textContent = "No cards available.";
+        answerTitle.textContent = "Try another filter";
+        answerBody.textContent = "Choose a different category to continue practising.";
+        equationBox.textContent = "";
+        cardCounter.textContent = "Card 0 of 0";
+        return;
+      }
+
+      const card = filteredCards[currentIndex];
+      flashcard.classList.remove("flipped");
+      frontTag.textContent = card.tag;
+      backTag.textContent = card.tag;
+      questionText.textContent = card.question;
+      answerTitle.textContent = card.title;
+      answerBody.textContent = card.body;
+      equationBox.textContent = card.equation;
+      cardCounter.textContent = `Card ${currentIndex + 1} of ${filteredCards.length}`;
+      updateScore();
+    }
+
+    function updateScore() {
+      const visibleKnown = filteredCards.filter(card => knownCards.has(cardId(card))).length;
+      knownScore.textContent = visibleKnown;
+      totalScore.textContent = `/ ${filteredCards.length}`;
+      const progress = filteredCards.length ? (visibleKnown / filteredCards.length) * 100 : 0;
+      progressBar.style.width = `${progress}%`;
+    }
+
+    function nextCard() {
+      currentIndex = (currentIndex + 1) % filteredCards.length;
+      renderCard();
+    }
+
+    function previousCard() {
+      currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+      renderCard();
+    }
+
+    function shuffleCards() {
+      filteredCards.sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      renderCard();
+    }
+
+    function applyFilter() {
+      const category = categoryFilter.value;
+      filteredCards = category === "all" ? [...cards] : cards.filter(card => card.category === category);
+      currentIndex = 0;
+      renderCard();
+    }
+
+    flashcard.addEventListener("click", () => flashcard.classList.toggle("flipped"));
+
+    flashcard.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        flashcard.classList.toggle("flipped");
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", nextCard);
+    document.getElementById("prevBtn").addEventListener("click", previousCard);
+    document.getElementById("shuffleBtn").addEventListener("click", shuffleCards);
+    document.getElementById("categoryFilter").addEventListener("change", applyFilter);
+
+    document.getElementById("knownBtn").addEventListener("click", () => {
+      if (!filteredCards.length) return;
+      knownCards.add(cardId(filteredCards[currentIndex]));
+      updateScore();
+      nextCard();
+    });
+
+    document.getElementById("reviewBtn").addEventListener("click", () => {
+      if (!filteredCards.length) return;
+      knownCards.delete(cardId(filteredCards[currentIndex]));
+      updateScore();
+      nextCard();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      knownCards.clear();
+      currentIndex = 0;
+      renderCard();
+    });
+
+    renderCard();
+  </script>
+</body>
+</html>
